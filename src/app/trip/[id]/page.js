@@ -7,6 +7,7 @@ import ExpenseList from "@/components/trip/ExpenseList";
 import TripRealtimeSync from "@/components/trip/TripRealtimeSync";
 import { addMemberAction } from "@/app/trip/[id]/actions";
 import { FadeIn } from "@/components/ui/motion";
+import { buildMemberDirectory } from "@/lib/calculations";
 
 export default async function TripOverviewPage({ params }) {
   const user = await requireAuthenticatedUser();
@@ -14,12 +15,13 @@ export default async function TripOverviewPage({ params }) {
   const data = await getTripOverviewData({ tripId, userId: user.id });
   const boundAddMemberAction = addMemberAction.bind(null, tripId);
   const canManageMembers = data.trip.created_by === user.id;
+  const memberDirectory = buildMemberDirectory(data.members);
 
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 sm:py-10">
+    <main className="app-shell app-block">
       <QueryToast />
       <TripRealtimeSync tripId={tripId} />
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="app-container space-y-7">
         <FadeIn>
           <TripHeader trip={data.trip} />
         </FadeIn>
@@ -27,13 +29,18 @@ export default async function TripOverviewPage({ params }) {
           <FadeIn delay={0.06}>
             <section className="space-y-3">
               <h2 className="text-lg font-semibold text-slate-900">Recent expenses</h2>
-              <ExpenseList expenses={data.expenses} currentUserId={user.id} />
+              <ExpenseList
+                expenses={data.expenses}
+                currentUserId={user.id}
+                memberDirectory={memberDirectory}
+              />
             </section>
           </FadeIn>
           <FadeIn delay={0.12}>
             <TripMembersSidebar
               members={data.members}
               currentUserId={user.id}
+              memberDirectory={memberDirectory}
               canManageMembers={canManageMembers}
               addMemberAction={boundAddMemberAction}
             />

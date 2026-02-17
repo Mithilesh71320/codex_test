@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, getMemberLabel } from "@/lib/calculations";
 
-export default function ExpenseList({ expenses, currentUserId }) {
+export default function ExpenseList({ expenses, currentUserId, memberDirectory }) {
   if (expenses.length === 0) {
     return (
       <EmptyState
@@ -21,7 +21,7 @@ export default function ExpenseList({ expenses, currentUserId }) {
             <div>
               <CardTitle className="text-base">{expense.title}</CardTitle>
               <p className="text-muted-foreground mt-1 text-sm">
-                Paid by {getMemberLabel(expense.paid_by, currentUserId)}
+                Paid by {getMemberLabel(expense.paid_by, currentUserId, memberDirectory)}
               </p>
             </div>
             <div className="text-right">

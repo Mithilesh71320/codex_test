@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, getMemberLabel } from "@/lib/calculations";
 
-function BalanceCard({ row, currentUserId }) {
+function BalanceCard({ row, currentUserId, memberDirectory }) {
   const status =
     row.net > 0
       ? { text: "Gets back", className: "bg-emerald-100 text-emerald-800" }
@@ -15,7 +15,7 @@ function BalanceCard({ row, currentUserId }) {
       <CardHeader className="gap-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">
-            {getMemberLabel(row.userId, currentUserId)}
+            {getMemberLabel(row.userId, currentUserId, memberDirectory)}
           </CardTitle>
           <Badge className={status.className}>{status.text}</Badge>
         </div>
@@ -38,11 +38,16 @@ function BalanceCard({ row, currentUserId }) {
   );
 }
 
-export default function BalanceList({ balances, currentUserId }) {
+export default function BalanceList({ balances, currentUserId, memberDirectory }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {balances.map((row) => (
-        <BalanceCard key={row.userId} row={row} currentUserId={currentUserId} />
+        <BalanceCard
+          key={row.userId}
+          row={row}
+          currentUserId={currentUserId}
+          memberDirectory={memberDirectory}
+        />
       ))}
     </div>
   );

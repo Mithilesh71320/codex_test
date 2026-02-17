@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, getMemberLabel } from "@/lib/calculations";
 
-export default function SettlementList({ settlements, currentUserId }) {
+export default function SettlementList({ settlements, currentUserId, memberDirectory }) {
   return (
     <div className="space-y-3">
       {settlements.map((settlement, index) => (
@@ -16,9 +16,13 @@ export default function SettlementList({ settlements, currentUserId }) {
           </CardHeader>
           <CardContent className="space-y-2 pt-0">
             <p className="text-sm">
-              <span className="font-semibold">{getMemberLabel(settlement.from, currentUserId)}</span>{" "}
+              <span className="font-semibold">
+                {getMemberLabel(settlement.from, currentUserId, memberDirectory)}
+              </span>{" "}
               pays{" "}
-              <span className="font-semibold">{getMemberLabel(settlement.to, currentUserId)}</span>
+              <span className="font-semibold">
+                {getMemberLabel(settlement.to, currentUserId, memberDirectory)}
+              </span>
             </p>
             <Badge variant="secondary" className="text-sm">
               {formatCurrency(settlement.amount)}

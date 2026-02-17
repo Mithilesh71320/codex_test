@@ -3,8 +3,9 @@
 import { useActionState, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { calculateEqualSplit, formatCurrency, getMemberLabel } from "@/lib/calculations";
+import { getErrorMessage } from "@/lib/errorMessages";
 
-const initialState = { error: "" };
+const initialState = { error: "", errorCode: "" };
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -23,6 +24,7 @@ function SubmitButton() {
 export default function AddExpenseForm({
   members,
   currentUserId,
+  memberDirectory,
   addExpenseAction,
 }) {
   const [state, formAction] = useActionState(addExpenseAction, initialState);
@@ -85,7 +87,7 @@ export default function AddExpenseForm({
         >
           {members.map((member) => (
             <option key={member.id} value={member.user_id}>
-              {getMemberLabel(member.user_id, currentUserId)}
+              {getMemberLabel(member.user_id, currentUserId, memberDirectory)}
             </option>
           ))}
         </select>
@@ -114,7 +116,7 @@ export default function AddExpenseForm({
                   onChange={() => handleMemberToggle(member.user_id)}
                   className="h-4 w-4 rounded border-slate-300"
                 />
-                {getMemberLabel(member.user_id, currentUserId)}
+                {getMemberLabel(member.user_id, currentUserId, memberDirectory)}
               </label>
             );
           })}
@@ -131,7 +133,7 @@ export default function AddExpenseForm({
           <ul className="mt-2 space-y-1">
             {splitPreview.map((split) => (
               <li key={split.userId} className="text-sm text-slate-600">
-                {getMemberLabel(split.userId, currentUserId)}:{" "}
+                {getMemberLabel(split.userId, currentUserId, memberDirectory)}:{" "}
                 <span className="font-medium text-slate-800">
                   {formatCurrency(split.share)}
                 </span>
@@ -143,7 +145,8 @@ export default function AddExpenseForm({
 
       {state.error ? (
         <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
-          {state.error}
+          {getErrorMessage(state.errorCode, state.error)}
+          {state.errorCode ? <span className="mt-1 block text-xs opacity-80">{state.errorCode}</span> : null}
         </p>
       ) : null}
 

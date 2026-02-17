@@ -1,11 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { calculateEqualSplit } from "@/lib/calculations";
 import { requireAuthenticatedUser } from "@/lib/auth";
+import { ERROR_CODES, getActionError } from "@/lib/errors";
 import { createExpenseForTrip } from "@/lib/queries";
 
-const initialState = { error: "" };
+const initialState = { error: "", errorCode: "" };
 
 export async function addExpenseAction(tripId, _prevState = initialState, formData) {
   try {
@@ -31,8 +33,10 @@ export async function addExpenseAction(tripId, _prevState = initialState, formDa
 
     redirect(`/trip/${tripId}?success=Expense added successfully.`);
   } catch (error) {
-    return {
-      error: error.message || "Failed to add expense.",
-    };
+    if (isRedirectError(error)) {
+      throw error;
+    }
+
+    return getActionError(error, ERROR_CODES.UNKNOWN);
   }
 }
