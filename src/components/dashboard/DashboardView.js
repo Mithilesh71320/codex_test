@@ -34,11 +34,11 @@ function TripCard({ trip }) {
 
 export default function DashboardView({ userEmail, trips }) {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-50 via-background to-background px-4 py-8 sm:px-6 sm:py-10">
+    <main className="app-shell app-block">
       <QueryToast />
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="app-container space-y-7">
         <FadeIn>
-          <Card className="border-border/60 shadow-lg">
+          <Card className="rounded-3xl border-[#dfe3e8] bg-white/90 shadow-lg">
             <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
                 <Avatar>
@@ -66,7 +66,7 @@ export default function DashboardView({ userEmail, trips }) {
 
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Your trips</h2>
+            <h2 className="text-xl font-semibold">Your trips</h2>
             <Badge variant="secondary">{trips.length} total</Badge>
           </div>
 

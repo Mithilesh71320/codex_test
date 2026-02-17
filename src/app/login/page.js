@@ -13,8 +13,8 @@ export default async function LoginPage({ searchParams }) {
   const nextPath = sanitizeNextPath(resolvedSearchParams?.next);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-cyan-50 px-4 py-10 sm:px-6 sm:py-14">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-center">
+    <main className="app-shell app-block">
+      <div className="app-container flex w-full items-center justify-center">
         <AuthForm nextPath={nextPath} />
       </div>
     </main>
