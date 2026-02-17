@@ -1,4 +1,5 @@
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
+import { createAppError, ERROR_CODES } from "@/lib/errors";
 
 function normalizeText(value) {
   return String(value || "").trim();
@@ -17,19 +18,39 @@ async function assertTripMembership({ supabase, tripId, userId }) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(error.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, error.message);
   }
 
   if (!data) {
-    throw new Error("You do not have access to this trip.");
+    throw createAppError(
+      ERROR_CODES.TRIP_ACCESS_DENIED,
+      "You do not have access to this trip."
+    );
   }
+}
+
+async function getTripMemberProfiles({ supabase, tripId }) {
+  const { data, error } = await supabase.rpc("get_trip_member_profiles", {
+    target_trip_id: tripId,
+  });
+
+  if (error) {
+    if (error.code === "PGRST202") {
+      // Keep app usable even if DB migration is pending.
+      return [];
+    }
+
+    throw createAppError(ERROR_CODES.UNKNOWN, error.message);
+  }
+
+  return data || [];
 }
 
 export async function createTripForUser({ tripName, userId }) {
   const name = normalizeText(tripName);
 
   if (!name) {
-    throw new Error("Trip name is required.");
+    throw createAppError(ERROR_CODES.INVALID_TRIP_NAME, "Trip name is required.");
   }
 
   const supabase = await getSupabaseServerClient();
@@ -44,7 +65,7 @@ export async function createTripForUser({ tripName, userId }) {
     .single();
 
   if (tripError) {
-    throw new Error(tripError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, tripError.message);
   }
 
   const { error: memberError } = await supabase.from("trip_members").insert({
@@ -54,7 +75,7 @@ export async function createTripForUser({ tripName, userId }) {
 
   if (memberError) {
     await supabase.from("trips").delete().eq("id", trip.id);
-    throw new Error(memberError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, memberError.message);
   }
 
   return trip;
@@ -70,7 +91,7 @@ export async function getTripsForUser({ userId }) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    throw new Error(error.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, error.message);
   }
 
   return data || [];
@@ -87,11 +108,11 @@ export async function getTripByIdForUser({ tripId, userId }) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(error.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, error.message);
   }
 
   if (!data) {
-    throw new Error("Trip not found.");
+    throw createAppError(ERROR_CODES.TRIP_NOT_FOUND, "Trip not found.");
   }
 
   return data;
@@ -101,17 +122,34 @@ export async function getTripMembers({ tripId, userId }) {
   const supabase = await getSupabaseServerClient();
   await assertTripMembership({ supabase, tripId, userId });
 
-  const { data, error } = await supabase
+  const { data: members, error } = await supabase
     .from("trip_members")
     .select("id, trip_id, user_id, joined_at")
     .eq("trip_id", tripId)
     .order("joined_at", { ascending: true });
 
   if (error) {
-    throw new Error(error.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, error.message);
   }
 
-  return data || [];
+  const memberProfiles = await getTripMemberProfiles({ supabase, tripId });
+  const profileByUserId = new Map(
+    memberProfiles.map((profile) => [
+      profile.user_id,
+      {
+        user_name: String(profile.full_name || "").trim(),
+        user_email: String(profile.email || "").trim().toLowerCase(),
+      },
+    ])
+  );
+
+  return (members || []).map((member) => ({
+    ...member,
+    ...(profileByUserId.get(member.user_id) || {
+      user_name: "",
+      user_email: "",
+    }),
+  }));
 }
 
 export async function getTripExpenses({ tripId, userId }) {
@@ -125,7 +163,7 @@ export async function getTripExpenses({ tripId, userId }) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    throw new Error(error.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, error.message);
   }
 
   return (data || []).map((expense) => ({
@@ -144,7 +182,7 @@ export async function getTripExpenseSplits({ tripId, userId }) {
     .eq("trip_id", tripId);
 
   if (expenseError) {
-    throw new Error(expenseError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, expenseError.message);
   }
 
   const expenseIds = (expenseRows || []).map((row) => row.id);
@@ -159,7 +197,7 @@ export async function getTripExpenseSplits({ tripId, userId }) {
     .in("expense_id", expenseIds);
 
   if (error) {
-    throw new Error(error.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, error.message);
   }
 
   return (data || []).map((split) => ({
@@ -202,19 +240,25 @@ export async function createExpenseForTrip({
   const safeSplits = Array.isArray(splits) ? splits : [];
 
   if (!expenseTitle) {
-    throw new Error("Expense title is required.");
+    throw createAppError(ERROR_CODES.EXPENSE_INVALID, "Expense title is required.");
   }
 
   if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-    throw new Error("Amount must be greater than 0.");
+    throw createAppError(ERROR_CODES.EXPENSE_INVALID, "Amount must be greater than 0.");
   }
 
   if (!paidBy) {
-    throw new Error("Please choose who paid for this expense.");
+    throw createAppError(
+      ERROR_CODES.EXPENSE_INVALID,
+      "Please choose who paid for this expense."
+    );
   }
 
   if (safeSplits.length === 0) {
-    throw new Error("Select at least one member to split this expense.");
+    throw createAppError(
+      ERROR_CODES.EXPENSE_INVALID,
+      "Select at least one member to split this expense."
+    );
   }
 
   const supabase = await getSupabaseServerClient();
@@ -226,23 +270,32 @@ export async function createExpenseForTrip({
     .eq("trip_id", tripId);
 
   if (memberError) {
-    throw new Error(memberError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, memberError.message);
   }
 
   const allowedMemberIds = new Set((memberRows || []).map((row) => row.user_id));
 
   if (!allowedMemberIds.has(paidBy)) {
-    throw new Error("Payer must be a member of this trip.");
+    throw createAppError(
+      ERROR_CODES.TRIP_ACCESS_DENIED,
+      "Payer must be a member of this trip."
+    );
   }
 
   const invalidSplit = safeSplits.find((split) => !allowedMemberIds.has(split.userId));
   if (invalidSplit) {
-    throw new Error("All split members must belong to this trip.");
+    throw createAppError(
+      ERROR_CODES.TRIP_ACCESS_DENIED,
+      "All split members must belong to this trip."
+    );
   }
 
   const totalSplit = safeSplits.reduce((sum, split) => sum + Number(split.share), 0);
   if (Math.abs(totalSplit - numericAmount) > 0.01) {
-    throw new Error("Split total must match the expense amount.");
+    throw createAppError(
+      ERROR_CODES.EXPENSE_INVALID,
+      "Split total must match the expense amount."
+    );
   }
 
   const { data: expense, error: expenseError } = await supabase
@@ -257,7 +310,7 @@ export async function createExpenseForTrip({
     .single();
 
   if (expenseError) {
-    throw new Error(expenseError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, expenseError.message);
   }
 
   const splitRows = safeSplits.map((split) => ({
@@ -270,7 +323,7 @@ export async function createExpenseForTrip({
 
   if (splitError) {
     await supabase.from("expenses").delete().eq("id", expense.id);
-    throw new Error(splitError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, splitError.message);
   }
 }
 
@@ -278,7 +331,7 @@ export async function addMemberToTripByEmail({ tripId, actorUserId, memberEmail 
   const nextMemberEmail = String(memberEmail || "").trim().toLowerCase();
 
   if (!nextMemberEmail) {
-    throw new Error("Member email is required.");
+    throw createAppError(ERROR_CODES.INVALID_EMAIL, "Member email is required.");
   }
 
   const supabase = await getSupabaseServerClient();
@@ -291,15 +344,18 @@ export async function addMemberToTripByEmail({ tripId, actorUserId, memberEmail 
     .maybeSingle();
 
   if (tripError) {
-    throw new Error(tripError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, tripError.message);
   }
 
   if (!trip) {
-    throw new Error("Trip not found.");
+    throw createAppError(ERROR_CODES.TRIP_NOT_FOUND, "Trip not found.");
   }
 
   if (trip.created_by !== actorUserId) {
-    throw new Error("Only the trip creator can add members.");
+    throw createAppError(
+      ERROR_CODES.TRIP_CREATOR_ONLY,
+      "Only the trip creator can add members."
+    );
   }
 
   const { data: resolvedUserId, error: lookupUserError } = await supabase.rpc(
@@ -310,11 +366,21 @@ export async function addMemberToTripByEmail({ tripId, actorUserId, memberEmail 
   );
 
   if (lookupUserError) {
-    throw new Error(lookupUserError.message);
+    if (lookupUserError.code === "PGRST202") {
+      throw createAppError(
+        ERROR_CODES.DB_FUNCTION_MISSING,
+        "Missing DB function get_user_id_by_email(target_email). Run Supabase hotfix/schema SQL."
+      );
+    }
+
+    throw createAppError(ERROR_CODES.UNKNOWN, lookupUserError.message);
   }
 
   if (!resolvedUserId) {
-    throw new Error("No account found with that email.");
+    throw createAppError(
+      ERROR_CODES.USER_DOES_NOT_EXIST,
+      "No account found with that email."
+    );
   }
 
   const { error: addMemberError } = await supabase.from("trip_members").insert({
@@ -324,13 +390,19 @@ export async function addMemberToTripByEmail({ tripId, actorUserId, memberEmail 
 
   if (addMemberError) {
     if (addMemberError.code === "23505") {
-      throw new Error("That user is already a member of this trip.");
+      throw createAppError(
+        ERROR_CODES.MEMBER_ALREADY_EXISTS,
+        "That user is already a member of this trip."
+      );
     }
 
     if (addMemberError.code === "23503") {
-      throw new Error("No user exists with that ID.");
+      throw createAppError(
+        ERROR_CODES.USER_DOES_NOT_EXIST,
+        "No user exists with that email."
+      );
     }
 
-    throw new Error(addMemberError.message);
+    throw createAppError(ERROR_CODES.UNKNOWN, addMemberError.message);
   }
 }

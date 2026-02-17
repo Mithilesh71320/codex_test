@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { getErrorMessage } from "@/lib/errorMessages";
 
-const initialState = { error: "" };
+const initialState = { error: "", errorCode: "" };
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -41,7 +42,12 @@ export default function AddMemberForm({ addMemberAction }) {
       {state.error ? (
         <Alert variant="destructive">
           <AlertTitle>Add member failed</AlertTitle>
-          <AlertDescription>{state.error}</AlertDescription>
+          <AlertDescription>
+            {getErrorMessage(state.errorCode, state.error)}
+            {state.errorCode ? (
+              <span className="mt-1 block text-xs opacity-80">{state.errorCode}</span>
+            ) : null}
+          </AlertDescription>
         </Alert>
       ) : null}
       <div className="flex justify-end">

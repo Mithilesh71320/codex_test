@@ -57,6 +57,10 @@ alter table public.expense_splits
 update public.expenses
 set title = coalesce(nullif(trim(title), ''), 'Untitled expense');
 
+update public.expense_splits
+set share = 0
+where share is null;
+
 alter table public.trips alter column name set not null;
 alter table public.trips alter column created_by set not null;
 alter table public.trips alter column created_at set not null;
@@ -133,6 +137,33 @@ $$;
 
 revoke all on function public.get_user_id_by_email(text) from public;
 grant execute on function public.get_user_id_by_email(text) to authenticated;
+
+create or replace function public.get_trip_member_profiles(target_trip_id uuid)
+returns table (
+  user_id uuid,
+  email text,
+  full_name text
+)
+language sql
+stable
+security definer
+set search_path = auth, public
+as $$
+  select
+    u.id as user_id,
+    lower(u.email) as email,
+    coalesce(
+      nullif(trim(u.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(trim(u.raw_user_meta_data ->> 'name'), '')
+    ) as full_name
+  from public.trip_members tm
+  join auth.users u on u.id = tm.user_id
+  where tm.trip_id = target_trip_id
+    and public.is_trip_member(target_trip_id);
+$$;
+
+revoke all on function public.get_trip_member_profiles(uuid) from public;
+grant execute on function public.get_trip_member_profiles(uuid) to authenticated;
 
 alter table public.trips enable row level security;
 alter table public.trip_members enable row level security;

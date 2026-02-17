@@ -19,13 +19,65 @@ export function formatCurrency(value) {
   }).format(Number(value || 0));
 }
 
-export function getMemberLabel(userId, currentUserId) {
+function getDirectoryMember(memberDirectory, userId) {
+  if (!memberDirectory || typeof memberDirectory !== "object") {
+    return null;
+  }
+
+  return memberDirectory[userId] || null;
+}
+
+export function buildMemberDirectory(members) {
+  const directory = {};
+
+  (members || []).forEach((member) => {
+    directory[member.user_id] = {
+      name: String(member.user_name || "").trim(),
+      email: String(member.user_email || "").trim().toLowerCase(),
+    };
+  });
+
+  return directory;
+}
+
+export function getMemberLabel(userId, currentUserId, memberDirectory = {}) {
+  const profile = getDirectoryMember(memberDirectory, userId);
+
   if (userId === currentUserId) {
     return "You";
   }
 
-  const shortId = String(userId).slice(0, 8);
-  return `Member ${shortId}`;
+  if (profile?.name) {
+    return profile.name;
+  }
+
+  if (profile?.email) {
+    return profile.email;
+  }
+
+  return "Member";
+}
+
+export function getMemberSecondaryLabel(userId, currentUserId, memberDirectory = {}) {
+  const profile = getDirectoryMember(memberDirectory, userId);
+
+  if (!profile) {
+    return "";
+  }
+
+  if (userId === currentUserId) {
+    if (profile.name && profile.email) {
+      return `${profile.name} • ${profile.email}`;
+    }
+
+    return profile.email || profile.name || "";
+  }
+
+  if (profile.name && profile.email) {
+    return profile.email;
+  }
+
+  return "";
 }
 
 export function calculateEqualSplit(amount, userIds) {

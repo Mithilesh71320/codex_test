@@ -1,5 +1,5 @@
 import { UserRound } from "lucide-react";
-import { getMemberLabel } from "@/lib/calculations";
+import { getMemberLabel, getMemberSecondaryLabel } from "@/lib/calculations";
 import AddMemberForm from "@/components/trip/AddMemberForm";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 export default function TripMembersSidebar({
   members,
   currentUserId,
+  memberDirectory,
   canManageMembers,
   addMemberAction,
 }) {
@@ -23,7 +24,12 @@ export default function TripMembersSidebar({
       <CardContent className="space-y-4">
         <ul className="space-y-2">
           {members.map((member) => {
-            const label = getMemberLabel(member.user_id, currentUserId);
+            const label = getMemberLabel(member.user_id, currentUserId, memberDirectory);
+            const secondary = getMemberSecondaryLabel(
+              member.user_id,
+              currentUserId,
+              memberDirectory
+            );
             return (
               <li
                 key={member.id}
@@ -33,7 +39,12 @@ export default function TripMembersSidebar({
                   <Avatar className="size-7">
                     <AvatarFallback>{label.slice(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
-                  <span className="text-sm">{label}</span>
+                  <div>
+                    <p className="text-sm leading-none">{label}</p>
+                    {secondary ? (
+                      <p className="text-muted-foreground mt-1 text-xs">{secondary}</p>
+                    ) : null}
+                  </div>
                 </div>
                 {member.user_id === currentUserId ? <Badge>You</Badge> : null}
               </li>
