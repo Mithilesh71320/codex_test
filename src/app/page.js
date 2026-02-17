@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, ShieldCheck, Sparkles, WalletCards } from "lucide-react";
+import { ArrowRight, CheckCircle2, Compass, ShieldCheck, Sparkles, WalletCards } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { FadeIn, HoverLift } from "@/components/ui/motion";
+
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -108,166 +109,157 @@ function JsonLd() {
 export default async function HomePage() {
   const user = await getCurrentUser();
   const ctaHref = user ? "/dashboard" : "/login";
-  const ctaText = user ? "Open dashboard" : "Start for free";
+  const ctaText = user ? "Open Dashboard" : "Start for Free";
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 pb-16 text-slate-100">
+    <main className="app-shell pb-16">
       <JsonLd />
 
-      <section className="px-4 pt-10 sm:px-6 sm:pt-14">
-        <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <FadeIn delay={0.05}>
-            <Card className="border-white/10 bg-white/5 text-white backdrop-blur">
-              <CardHeader className="space-y-4">
-                <Badge className="w-fit border-white/20 bg-white/10 text-white hover:bg-white/10">
-                  Business-ready group finance workflow
-                </Badge>
-                <CardTitle className="text-4xl leading-tight sm:text-5xl">
-                  Split trip expenses with enterprise-grade clarity.
-                </CardTitle>
-                <CardDescription className="max-w-xl text-slate-300">
-                  Replace ad-hoc spreadsheets with structured group ledgers, real-time
-                  updates, and a settlement algorithm that minimizes payment transfers.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-3">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-white text-slate-900 hover:bg-slate-200"
-                >
-                  <Link href={ctaHref}>{ctaText}</Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="border-white/25 bg-transparent text-white hover:bg-white/10"
-                >
-                  <Link href="/dashboard">View live dashboard</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </FadeIn>
+      <section className="app-block">
+        <div className="app-container">
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-stretch">
+            <FadeIn>
+              <Card className="glass-panel rounded-3xl shadow-xl">
+                <CardHeader className="space-y-5 p-8 sm:p-10">
+                  <Badge className="w-fit rounded-full bg-[#e8f2ff] px-3 py-1 text-[#0057b8] hover:bg-[#dcecff]">
+                    Business-grade finance workflow
+                  </Badge>
+                  <CardTitle className="text-4xl leading-tight sm:text-5xl lg:text-6xl">
+                    Split group travel expenses with Apple-level clarity.
+                  </CardTitle>
+                  <CardDescription className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+                    Track who paid, who owes, and who gets back instantly. Designed for
+                    operational clarity, not spreadsheet chaos.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-wrap gap-3 p-8 pt-0 sm:p-10 sm:pt-0">
+                  <Button asChild size="lg" className="rounded-full px-7">
+                    <Link href={ctaHref}>
+                      {ctaText}
+                      <ArrowRight className="ml-1 size-4" />
+                    </Link>
+                  </Button>
+                  <Button asChild size="lg" variant="outline" className="rounded-full px-7">
+                    <Link href="/dashboard">View Product</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            </FadeIn>
 
-          <FadeIn delay={0.15}>
-            <Card className="border-white/10 bg-slate-950/40 text-white backdrop-blur">
-              <CardHeader className="space-y-4">
-                <CardTitle className="text-lg">At a glance</CardTitle>
-                <CardDescription className="text-slate-300">
-                  Built for real teams, not demos.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-3">
-                {[
-                  ["Realtime", "Trip updates synced instantly"],
-                  ["Secure", "Supabase Auth + strict RLS"],
-                  ["Minimal", "Fewest settlement payments"],
-                  ["Mobile", "Responsive by default"],
-                ].map(([title, description]) => (
-                  <HoverLift key={title}>
-                    <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-                      <p className="text-xl font-semibold">{title}</p>
-                      <p className="text-xs text-slate-300">{description}</p>
-                    </div>
-                  </HoverLift>
-                ))}
-              </CardContent>
-            </Card>
-          </FadeIn>
+            <FadeIn delay={0.08}>
+              <Card className="rounded-3xl border-[#dbe2ea] bg-white shadow-lg">
+                <CardHeader>
+                  <CardTitle className="text-xl">Operational snapshot</CardTitle>
+                  <CardDescription>Built for teams, founders, and finance clarity.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 gap-3">
+                  {[
+                    ["Realtime", "Shared trip updates"],
+                    ["Secure", "Supabase + RLS"],
+                    ["Minimal", "Fewest payments"],
+                    ["Responsive", "Mobile-first UX"],
+                  ].map(([title, subtitle]) => (
+                    <HoverLift key={title}>
+                      <div className="rounded-2xl border border-[#e7ebf0] bg-[#fafbfc] p-4">
+                        <p className="text-lg font-semibold">{title}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
+                      </div>
+                    </HoverLift>
+                  ))}
+                </CardContent>
+              </Card>
+            </FadeIn>
+          </div>
         </div>
       </section>
 
-      <section className="px-4 pt-8 sm:px-6">
-        <div className="mx-auto w-full max-w-6xl">
-          <FadeIn delay={0.1}>
-            <Tabs defaultValue="features" className="gap-4">
-            <TabsList className="bg-white/10">
-              <TabsTrigger value="features">Features</TabsTrigger>
-              <TabsTrigger value="flow">How it works</TabsTrigger>
-              <TabsTrigger value="compliance">Security</TabsTrigger>
-            </TabsList>
+      <section className="app-block pt-2">
+        <div className="app-container">
+          <FadeIn delay={0.05}>
+            <Tabs defaultValue="features" className="gap-6">
+              <TabsList className="h-11 rounded-full bg-white px-2 shadow-sm">
+                <TabsTrigger value="features" className="rounded-full">Features</TabsTrigger>
+                <TabsTrigger value="workflow" className="rounded-full">Workflow</TabsTrigger>
+                <TabsTrigger value="security" className="rounded-full">Security</TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="features">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="border-white/10 bg-white/5 text-white">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-base"><WalletCards className="size-4" />Expense Logging</CardTitle>
-                    <CardDescription className="text-slate-300">Track paid-by and split members with precise rounding.</CardDescription>
-                  </CardHeader>
-                </Card>
-                <Card className="border-white/10 bg-white/5 text-white">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-base"><Compass className="size-4" />Trip Workspaces</CardTitle>
-                    <CardDescription className="text-slate-300">Organize costs by trip with member-level access controls.</CardDescription>
-                  </CardHeader>
-                </Card>
-                <Card className="border-white/10 bg-white/5 text-white">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-base"><Sparkles className="size-4" />Settlement Engine</CardTitle>
-                    <CardDescription className="text-slate-300">Generate the minimum transfer plan to settle balances.</CardDescription>
-                  </CardHeader>
-                </Card>
-                <Card className="border-white/10 bg-white/5 text-white">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="size-4" />Role-based Security</CardTitle>
-                    <CardDescription className="text-slate-300">RLS policies restrict visibility to authorized members only.</CardDescription>
-                  </CardHeader>
-                </Card>
-              </div>
-            </TabsContent>
+              <TabsContent value="features">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {[
+                    [WalletCards, "Expense Logging", "Capture title, payer, participants, and precise split values."],
+                    [Compass, "Trip Workspaces", "Organize every cost by trip with member-scoped access."],
+                    [Sparkles, "Settlement Engine", "Generate minimum payment instructions instantly."],
+                    [ShieldCheck, "Data Isolation", "Strict member-only reads and writes via RLS policies."],
+                  ].map(([Icon, title, description]) => (
+                    <Card key={title} className="rounded-2xl border-[#e5e8ee] bg-white">
+                      <CardHeader className="space-y-3">
+                        <div className="flex size-10 items-center justify-center rounded-xl bg-[#eef5ff] text-[#0057b8]">
+                          <Icon className="size-5" />
+                        </div>
+                        <CardTitle className="text-base">{title}</CardTitle>
+                        <CardDescription>{description}</CardDescription>
+                      </CardHeader>
+                    </Card>
+                  ))}
+                </div>
+              </TabsContent>
 
-            <TabsContent value="flow">
-              <Card className="border-white/10 bg-white/5 text-white">
-                <CardContent className="pt-6 text-sm text-slate-200">
-                  1. Create a trip. 2. Add members by email. 3. Add expenses. 4. Review balances.
-                  5. Share the minimal settlement list and close the trip cleanly.
-                </CardContent>
-              </Card>
-            </TabsContent>
+              <TabsContent value="workflow">
+                <Card className="rounded-2xl border-[#e5e8ee] bg-white">
+                  <CardContent className="grid gap-3 p-6 sm:grid-cols-3">
+                    {["Create trip", "Add members by email", "Log expenses & settle"].map((step) => (
+                      <div key={step} className="rounded-xl border border-[#edf0f4] bg-[#fbfcfd] p-4 text-sm">
+                        <p className="flex items-center gap-2 font-medium"><CheckCircle2 className="size-4 text-[#0071e3]" />{step}</p>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-            <TabsContent value="compliance">
-              <Card className="border-white/10 bg-white/5 text-white">
-                <CardContent className="pt-6 text-sm text-slate-200">
-                  Built with server actions, authenticated sessions, and row-level policies across
-                  trips, members, expenses, and splits. Production deployment can add custom domains,
-                  audit logging, and observability without rewrites.
-                </CardContent>
-              </Card>
-            </TabsContent>
+              <TabsContent value="security">
+                <Card className="rounded-2xl border-[#e5e8ee] bg-white">
+                  <CardContent className="p-6 text-sm leading-7 text-muted-foreground">
+                    Authentication, route protection, and row-level security are enabled by
+                    default. Each trip is isolated to its members with policy-driven access.
+                  </CardContent>
+                </Card>
+              </TabsContent>
             </Tabs>
           </FadeIn>
         </div>
       </section>
 
-      <section className="px-4 pt-8 sm:px-6">
-        <div className="mx-auto w-full max-w-6xl">
-          <FadeIn delay={0.12}>
-            <Card className="border-white/10 bg-white/5 text-white">
-            <CardHeader>
-              <CardTitle>Frequently Asked Questions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Accordion type="single" collapsible>
-                <AccordionItem value="item-1" className="border-white/10">
-                  <AccordionTrigger>How are settlements minimized?</AccordionTrigger>
-                  <AccordionContent className="text-slate-300">
-                    Debtors and creditors are matched by net balance until all amounts reach zero,
-                    reducing total payment transfers.
-                  </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="item-2" className="border-white/10">
-                  <AccordionTrigger>Can I use this in production?</AccordionTrigger>
-                  <AccordionContent className="text-slate-300">
-                    Yes. The app is built with secure auth, RLS-backed data isolation, and server-side validation.
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </CardContent>
+      <section className="app-block pt-2">
+        <div className="app-container">
+          <FadeIn delay={0.08}>
+            <Card className="rounded-3xl border-[#e5e8ee] bg-white shadow-sm">
+              <CardHeader>
+                <CardTitle>Frequently asked questions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Accordion type="single" collapsible>
+                  <AccordionItem value="a">
+                    <AccordionTrigger>How are settlements minimized?</AccordionTrigger>
+                    <AccordionContent>
+                      Debtors and creditors are matched by net balance until all values are
+                      resolved, minimizing total transfer count.
+                    </AccordionContent>
+                  </AccordionItem>
+                  <AccordionItem value="b">
+                    <AccordionTrigger>Is this production-ready?</AccordionTrigger>
+                    <AccordionContent>
+                      Yes. It includes secure auth, protected routes, server actions, and
+                      migration-safe Supabase SQL scripts.
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </CardContent>
             </Card>
           </FadeIn>
         </div>
       </section>
+
+      
     </main>
   );
 }
